@@ -7,6 +7,13 @@ Backend: Built and trained our own machine learning model with past crime data i
 Video Demo:
 https://www.loom.com/share/3d6cc726d533409fb79d55684fe9629c?sid=67c9a0df-10ce-4856-9734-ad5ae2054e23
 
+## Repo layout
+
+- `src/`, `public/` — the React frontend (the deployed app).
+- `app.py` — Flask API stub for serving the trained model's predictions.
+- `project.py`, `data_gen.py`, `project.ipynb` — exploratory data prep, dataset generation, and model training scripts used to build the crime-risk model; not part of the deployed app.
+- `data/` — datasets consumed by the notebook and training scripts (LSOA boundary data, generated training data).
+
 ## Available Scripts
 
 In the project directory, you can run:
