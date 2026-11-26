@@ -12,5 +12,6 @@ shapely>=2.0
 folium>=0.15
 streamlit>=1.30
 streamlit-folium>=0.18
+altair>=5.0        # ships with streamlit; listed because app.py imports it directly
 joblib>=1.3
 pytest>=7.0

@@ -13,6 +13,7 @@ trains the model, so it starts in a second or two. Run build_all.py first.
 import json
 import pickle
 
+import altair as alt
 import folium
 import pandas as pd
 import streamlit as st
@@ -469,9 +470,23 @@ for Safest.
 
     st.markdown("**Which features matter** (drop in ROC AUC when a column is shuffled):")
     importance = (
-        pd.Series(METRICS["feature_importance"]).sort_values(ascending=False)
+        pd.Series(METRICS["feature_importance"], name="importance")
+        .rename_axis("feature")
+        .reset_index()
     )
-    st.bar_chart(importance, horizontal=True, height=320)
+    # Altair rather than st.bar_chart, because st.bar_chart puts the
+    # categories in alphabetical order and this chart is only useful ranked.
+    chart = (
+        alt.Chart(importance)
+        .mark_bar(color="#2563eb")
+        .encode(
+            x=alt.X("importance:Q", title="drop in ROC AUC"),
+            y=alt.Y("feature:N", sort="-x", title=None),
+            tooltip=["feature", alt.Tooltip("importance:Q", format=".4f")],
+        )
+        .properties(height=320)
+    )
+    st.altair_chart(chart, use_container_width=True)
 
     st.warning(
         "**Honest note on the data.** The training data is synthetic, generated "
