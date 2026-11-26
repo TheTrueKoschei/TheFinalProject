@@ -1,0 +1,16 @@
+# Convoy Route Planner dependencies.
+# Tested on Python 3.10-3.12 (Windows). Install with:
+#   pip install -r convoy_planner/requirements.txt
+osmnx>=2.0
+networkx>=3.0
+scikit-learn>=1.3
+scipy>=1.10
+numpy>=1.24
+pandas>=2.0
+geopandas>=0.14
+shapely>=2.0
+folium>=0.15
+streamlit>=1.30
+streamlit-folium>=0.18
+joblib>=1.3
+pytest>=7.0

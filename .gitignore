@@ -28,3 +28,6 @@ src/.env
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+
+# convoy planner build artifacts (road graph, model, synthetic data)
+convoy_planner/cache/
