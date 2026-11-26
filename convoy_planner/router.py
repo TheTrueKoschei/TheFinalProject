@@ -9,7 +9,10 @@ Cost of one road segment:
     cost = length_m * (1 + alpha * risk)
 
 alpha comes from config.MODES. With alpha = 0 the cost is just the distance,
-so the search returns the shortest route. With alpha = 15 a maximum-risk
+so the search returns the shortest route. Note that "Fastest" therefore means
+*shortest*: because convoy speed depends on road class, a shorter route down
+small roads is occasionally slower than a longer one on a main road. The table
+reports the real convoy time for every mode, so the comparison stays honest. With alpha = 15 a maximum-risk
 segment costs sixteen times its length, so the search will happily travel
 fifteen extra kilometres to avoid one risky kilometre.
 
@@ -279,19 +282,35 @@ def recommend(routes):
     penalty = (safest["time_min"] - fastest["time_min"]) / fastest["time_min"]
     limit = config.MAX_SAFEST_TIME_PENALTY
 
+    if penalty < 0:
+        # This can happen: "Fastest" minimises distance, and because convoy
+        # speed depends on road class, the shortest route is not always the
+        # quickest one. When the safest route is also quicker, take it.
+        return "Safest", (
+            f"Safest is actually {abs(penalty):.0%} quicker than Fastest here "
+            f"(the shortest route uses slower, smaller roads), so there is no "
+            f"reason not to take it."
+        )
+
     if penalty <= limit:
         return "Safest", (
-            f"Safest costs only {penalty:+.0%} more travel time than Fastest "
+            f"Safest costs only {penalty:.0%} more travel time than Fastest "
             f"(limit {limit:.0%}), so the lowest-risk route is worth taking."
         )
 
     if balanced is not None:
         return "Balanced", (
-            f"Safest would take {penalty:+.0%} longer than Fastest, over the "
+            f"Safest would take {penalty:.0%} longer than Fastest, over the "
             f"{limit:.0%} limit, so Balanced is the better compromise."
         )
 
     return "Fastest", "Safest is too slow and no Balanced route is available."
+
+
+def _plural(value, singular, plural=None):
+    """Format a number with the right word: "1 minute", "5 minutes"."""
+    plural = plural or (singular + "s")
+    return f"{value:.0f} {singular if round(value) == 1 else plural}"
 
 
 def why_this_route(routes, recommended_mode, zones=None):
@@ -337,7 +356,7 @@ def why_this_route(routes, recommended_mode, zones=None):
 
     cost = []
     if extra_minutes > 0.5:
-        cost.append(f"{extra_minutes:.0f} extra minutes")
+        cost.append("an extra " + _plural(extra_minutes, "minute"))
     if extra_km > 0.05:
         cost.append(f"{extra_km:.1f} extra km")
     cost_text = " and ".join(cost) if cost else "no extra travel time"
@@ -373,5 +392,7 @@ def _nearest_zone_name(chosen, fastest, zones):
 
     # Only name a zone if the fastest route genuinely came close to it.
     if best_zone is not None and best_dist <= best_zone["radius_m"] * 1.5:
-        return f"a {best_zone['threat_type']} zone ({best_zone['id']})"
+        # "a reported hostile activity zone" / "an ambush-prone stretch zone"
+        article = "an" if best_zone["threat_type"][0].lower() in "aeiou" else "a"
+        return f"{article} {best_zone['threat_type']} zone ({best_zone['id']})"
     return None

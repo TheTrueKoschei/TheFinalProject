@@ -84,6 +84,13 @@ MODES = {
 
 # A stretch of road counts as "high risk" in the route statistics when its
 # predicted risk is above this threshold.
+#
+# Worth knowing for the demo: with the default region and synthetic data, the
+# model's daytime predictions only just reach 0.6 (about 0.1% of roads), while
+# at night roughly 1.5% of roads pass it. So "km in high risk" is mainly a
+# night-time measure - which is realistic, but it means a daytime demo should
+# point at the mean-risk column instead. Lower this to about 0.45 if you want
+# the high-risk column to be busy during the day too.
 HIGH_RISK = 0.6
 
 # The recommended route is the Safest one, unless it takes more than this
@@ -113,6 +120,14 @@ INCIDENT_RADIUS_M = 500
 # Hours counted as night, used for the is_night feature.
 NIGHT_START_HOUR = 19   # 19:00 inclusive
 NIGHT_END_HOUR = 6      # 06:00 inclusive
+
+# Risk heat layer: the region has ~60,000 road segments, and drawing them all
+# produces tens of megabytes of map and takes many seconds, which would stall a
+# live demo. So the layer shows only the riskiest roads: those at or above
+# HEAT_MIN_RISK, capped at HEAT_MAX_SEGMENTS. Those are the ones worth looking
+# at anyway - the low-risk majority is simply the background.
+HEAT_MIN_RISK = 0.25
+HEAT_MAX_SEGMENTS = 6000
 
 # Representative hours used when scoring the whole graph for day and night.
 DAY_HOUR = 12

@@ -94,13 +94,30 @@ def load_graph(force_download=False):
     Return the cleaned road graph, downloading it only if it is not cached.
 
     Pass force_download=True to ignore the cache and fetch fresh data.
+
+    Three sources are tried in order:
+      1. cache/graph.graphml  - a graph built on an earlier run
+      2. cache/region.osm     - roads fetched by tools/fetch_osm_xml.py, the
+                                fallback for when Overpass is unavailable
+      3. Overpass             - the normal download, via OSMnx
     """
     config.CACHE_DIR.mkdir(parents=True, exist_ok=True)
     path = config.CACHE_DIR / config.GRAPH_FILE
 
+    xml_path = config.CACHE_DIR / "region.osm"
+
     if path.exists() and not force_download:
         print(f"Loading cached road graph from {path}")
         G = ox.load_graphml(path)
+    elif xml_path.exists() and not force_download:
+        # Offline fallback: tools/fetch_osm_xml.py downloaded the roads from
+        # the OpenStreetMap API because Overpass was unavailable. Build the
+        # graph from that file instead of going back to the network.
+        print(f"Building road graph from {xml_path} (Overpass not needed)")
+        G = ox.graph_from_xml(xml_path)
+        G = largest_component(G)
+        ox.save_graphml(G, path)
+        print(f"Saved road graph to {path}")
     else:
         print(
             f"Downloading roads from OpenStreetMap: {config.RADIUS_M} m "
@@ -111,6 +128,11 @@ def load_graph(force_download=False):
         if config.OVERPASS_URL:
             # Allow a mirror to be used when the default endpoint is blocked.
             ox.settings.overpass_url = config.OVERPASS_URL
+            # Before downloading, OSMnx asks the endpoint's /api/status how
+            # long it should wait. Most mirrors do not serve that endpoint, so
+            # the probe hangs until it times out. Skip it: this build makes a
+            # single query, so there is no rate limit to respect.
+            ox.settings.overpass_rate_limit = False
             print(f"Using Overpass endpoint {config.OVERPASS_URL}")
         G = ox.graph_from_point(
             config.CENTER,

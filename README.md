@@ -1,3 +1,33 @@
+# 🛡️ AI Convoy Route Planner — see [`convoy_planner/`](convoy_planner/)
+
+**This repository now holds two separate projects.** The newer one is the
+**AI Convoy Route Planner**: a Google-Maps-style planner that finds the
+lowest-risk road route for a military convoy, using a scikit-learn risk model
+and A* search over OpenStreetMap roads, with a Streamlit + Folium interface.
+
+```bash
+pip install -r convoy_planner/requirements.txt
+```
+
+```bash
+cd convoy_planner && python build_all.py
+```
+
+```bash
+streamlit run app.py
+```
+
+Full instructions, a 3-minute demo script and the design notes are in
+[`convoy_planner/README.md`](convoy_planner/README.md).
+
+> All threat data in the convoy planner is **synthetic** — randomly generated
+> locally. It does not represent any real military position or incident.
+
+The convoy planner is entirely self-contained in `convoy_planner/` and shares
+no code with SafeRoute below.
+
+---
+
 # safeRoute
 
 SafeRoute is a platform that finds the safest path from a given location to a destination.

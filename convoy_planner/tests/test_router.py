@@ -264,6 +264,26 @@ def test_recommend_falls_back_to_balanced_when_safest_is_slow():
     assert mode == "Balanced"
 
 
+def test_recommend_handles_safest_being_quicker():
+    """
+    "Fastest" minimises distance, not time, so the safest route is sometimes
+    also the quicker one. The reason given must read sensibly, not say that
+    it costs "-15% more" time.
+    """
+    routes = [
+        {"mode": "Fastest", "time_min": 24, "distance_km": 8, "mean_risk": 0.5,
+         "max_risk": 0.9, "high_risk_km": 2.0, "points": []},
+        {"mode": "Balanced", "time_min": 21, "distance_km": 9, "mean_risk": 0.3,
+         "max_risk": 0.6, "high_risk_km": 0.5, "points": []},
+        {"mode": "Safest", "time_min": 20, "distance_km": 10, "mean_risk": 0.1,
+         "max_risk": 0.3, "high_risk_km": 0.0, "points": []},
+    ]
+    mode, reason = router.recommend(routes)
+    assert mode == "Safest"
+    assert "quicker" in reason
+    assert "-" not in reason.split("quicker")[0]
+
+
 def test_why_this_route_mentions_the_trade_off():
     routes = [
         {"mode": "Fastest", "time_min": 20, "distance_km": 8, "mean_risk": 0.5,
